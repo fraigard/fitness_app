@@ -479,9 +479,10 @@
 
     <!-- Momento del día -->
     <div style="display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;">
+      <div class="food-moment" id="fm-desayuno" onclick="setMoment('Desayuno','🌅',this)">🌅 Desayuno</div>
       <div class="food-moment active" id="fm-almuerzo" onclick="setMoment('Almuerzo','☀️',this)">☀️ Almuerzo</div>
       <div class="food-moment" id="fm-cena" onclick="setMoment('Cena','🌙',this)">🌙 Cena</div>
-      <div class="food-moment" id="fm-snack" onclick="setMoment('Snack','🍎',this)">🍎 Snack</div>
+      <div class="food-moment" id="fm-snack" onclick="setMoment('Snack','🍎',this)">🍿 Snack</div>
       <div class="food-moment" id="fm-bebida" onclick="setMoment('Bebida','☕',this)">☕ Bebida</div>
     </div>
 
@@ -538,52 +539,152 @@ function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerSecs=
 function logWorkout(type){const labels={circuito:'Circuito fuerza',hiit:'HIIT bici',cardio:'Cardio bici'};const kcal={circuito:250,hiit:460,cardio:380};state.quemadas+=kcal[type];state.sessions.push({tipo:labels[type],kcal:kcal[type],fecha:new Date().toLocaleDateString('es-PE')});updateHome();save();showToast('✓ Sesión registrada +'+kcal[type]+' kcal quemadas');}
 // ── BASE DE ALIMENTOS (porciones naturales, sin pesar) ───────────────────────
 const FOODS = [
-  // Bebidas
-  {id:'cafe',icon:'☕',name:'Café solo',unit:'taza',kcal:5,p:0,c:1,f:0,cat:'bebida'},
-  {id:'cafe-leche',icon:'☕',name:'Café con leche',unit:'taza',kcal:60,p:3,c:6,f:2,cat:'bebida'},
-  {id:'agua',icon:'💧',name:'Vaso de agua',unit:'vaso',kcal:0,p:0,c:0,f:0,cat:'bebida'},
-  {id:'agua-limon',icon:'🍋',name:'Agua con limón',unit:'vaso',kcal:8,p:0,c:2,f:0,cat:'bebida'},
-  {id:'te',icon:'🍵',name:'Té o infusión',unit:'taza',kcal:2,p:0,c:0,f:0,cat:'bebida'},
-  {id:'leche',icon:'🥛',name:'Vaso de leche',unit:'vaso',kcal:120,p:6,c:12,f:5,cat:'bebida'},
-  {id:'jugo',icon:'🧃',name:'Jugo natural',unit:'vaso',kcal:90,p:1,c:22,f:0,cat:'bebida'},
-  // Proteínas
-  {id:'huevo',icon:'🥚',name:'Huevo',unit:'unidad',kcal:70,p:6,c:0,f:5,cat:'proteina'},
-  {id:'pechuga',icon:'🍗',name:'Pechuga de pollo',unit:'plato chico',kcal:165,p:31,c:0,f:4,cat:'proteina'},
-  {id:'pollo-guisado',icon:'🍗',name:'Pollo guisado',unit:'porción',kcal:220,p:28,c:4,f:10,cat:'proteina'},
-  {id:'atun',icon:'🐟',name:'Lata de atún',unit:'lata',kcal:100,p:22,c:0,f:1,cat:'proteina'},
-  {id:'pescado',icon:'🐟',name:'Pescado (jurel/caballa)',unit:'porción',kcal:180,p:26,c:0,f:8,cat:'proteina'},
-  {id:'higado',icon:'🥩',name:'Hígado de res',unit:'porción',kcal:175,p:26,c:4,f:5,cat:'proteina'},
-  {id:'carne-res',icon:'🥩',name:'Carne de res',unit:'porción',kcal:220,p:26,c:0,f:13,cat:'proteina'},
-  {id:'yogur',icon:'🥛',name:'Yogur griego',unit:'pote',kcal:100,p:10,c:6,f:3,cat:'proteina'},
-  // Ensaladas y verduras
-  {id:'ensalada',icon:'🥗',name:'Plato de ensalada',unit:'plato',kcal:40,p:2,c:7,f:1,cat:'verdura'},
-  {id:'ensalada-pollo',icon:'🥗',name:'Ensalada con pollo',unit:'plato',kcal:220,p:28,c:8,f:7,cat:'verdura'},
-  {id:'ensalada-atun',icon:'🥗',name:'Ensalada con atún',unit:'plato',kcal:180,p:24,c:7,f:5,cat:'verdura'},
-  {id:'brocoli',icon:'🥦',name:'Brócoli salteado',unit:'porción',kcal:55,p:4,c:8,f:1,cat:'verdura'},
-  {id:'espinaca',icon:'🌿',name:'Espinaca saltada',unit:'porción',kcal:40,p:4,c:4,f:1,cat:'verdura'},
-  {id:'tomate-pepino',icon:'🥒',name:'Tomate y pepino',unit:'porción',kcal:30,p:1,c:6,f:0,cat:'verdura'},
-  {id:'sopa-verduras',icon:'🍲',name:'Sopa de verduras',unit:'plato',kcal:120,p:6,c:16,f:2,cat:'verdura'},
-  {id:'sopa-pollo',icon:'🍲',name:'Sopa de pollo',unit:'plato',kcal:180,p:18,c:14,f:5,cat:'verdura'},
-  // Carbohidratos
-  {id:'arroz-chico',icon:'🍚',name:'Arroz (½ taza)',unit:'porción chica',kcal:100,p:2,c:22,f:0,cat:'carbo'},
-  {id:'arroz-normal',icon:'🍚',name:'Arroz (1 taza)',unit:'porción normal',kcal:200,p:4,c:44,f:0,cat:'carbo'},
-  {id:'pan',icon:'🍞',name:'Pan (1 unidad)',unit:'unidad',kcal:80,p:3,c:15,f:1,cat:'carbo'},
-  {id:'pan-integral',icon:'🍞',name:'Pan integral',unit:'rebanada',kcal:70,p:3,c:13,f:1,cat:'carbo'},
-  {id:'avena',icon:'🥣',name:'Tazón de avena',unit:'tazón',kcal:150,p:5,c:27,f:3,cat:'carbo'},
-  {id:'papa',icon:'🥔',name:'Papa sancochada',unit:'unidad',kcal:130,p:3,c:30,f:0,cat:'carbo'},
-  {id:'camote',icon:'🍠',name:'Camote',unit:'porción',kcal:100,p:2,c:23,f:0,cat:'carbo'},
-  {id:'menestra',icon:'🫘',name:'Menestra / lentejas',unit:'plato',kcal:180,p:12,c:30,f:2,cat:'carbo'},
-  // Snacks y extras
-  {id:'palta',icon:'🥑',name:'Palta (½ unidad)',unit:'½ palta',kcal:120,p:1,c:6,f:11,cat:'snack'},
-  {id:'frutos-secos',icon:'🥜',name:'Bolsa de frutos secos',unit:'bolsa pequeña',kcal:160,p:5,c:8,f:14,cat:'snack'},
-  {id:'fruta',icon:'🍎',name:'Fruta (manzana/naranja)',unit:'unidad',kcal:80,p:0,c:20,f:0,cat:'snack'},
-  {id:'platano',icon:'🍌',name:'Plátano',unit:'unidad',kcal:90,p:1,c:23,f:0,cat:'snack'},
-  {id:'galletas',icon:'🍪',name:'Galletas de soda',unit:'paquete',kcal:120,p:2,c:22,f:3,cat:'snack'},
-  {id:'chocolate',icon:'🍫',name:'Chocolatito pequeño',unit:'unidad',kcal:100,p:1,c:12,f:6,cat:'snack'},
+  // ── BEBIDAS ────────────────────────────────────────────────────────────────
+  {id:'cafe',icon:'☕',name:'Café solo',unit:'taza',kcal:5,p:0,c:1,f:0,cat:'bebida',tags:'cafe negro'},
+  {id:'cafe-leche',icon:'☕',name:'Café con leche',unit:'taza',kcal:65,p:3,c:7,f:2,cat:'bebida',tags:'cafe'},
+  {id:'cafe-azucar',icon:'☕',name:'Café con azúcar',unit:'taza',kcal:25,p:0,c:6,f:0,cat:'bebida',tags:'cafe'},
+  {id:'agua',icon:'💧',name:'Vaso de agua',unit:'vaso',kcal:0,p:0,c:0,f:0,cat:'bebida',tags:'agua'},
+  {id:'agua-limon',icon:'🍋',name:'Agua con limón',unit:'vaso',kcal:8,p:0,c:2,f:0,cat:'bebida',tags:'agua limon'},
+  {id:'te',icon:'🍵',name:'Té o infusión',unit:'taza',kcal:2,p:0,c:0,f:0,cat:'bebida',tags:'te manzanilla hierba'},
+  {id:'leche',icon:'🥛',name:'Vaso de leche',unit:'vaso',kcal:120,p:6,c:12,f:5,cat:'bebida',tags:'leche'},
+  {id:'leche-chocolate',icon:'🥛',name:'Leche chocolatada',unit:'vaso',kcal:180,p:6,c:28,f:5,cat:'bebida',tags:'leche chocolate'},
+  {id:'jugo-natural',icon:'🧃',name:'Jugo natural (naranja/piña)',unit:'vaso',kcal:90,p:1,c:22,f:0,cat:'bebida',tags:'jugo fruta naranja pina'},
+  {id:'jugo-papaya',icon:'🧃',name:'Jugo de papaya',unit:'vaso',kcal:70,p:1,c:17,f:0,cat:'bebida',tags:'jugo papaya'},
+  {id:'jugo-maracuya',icon:'🧃',name:'Jugo de maracuyá',unit:'vaso',kcal:80,p:1,c:19,f:0,cat:'bebida',tags:'jugo maracuya'},
+  {id:'gaseosa-clasica',icon:'🥤',name:'Gaseosa (Inca Kola/Coca Cola)',unit:'vaso',kcal:140,p:0,c:36,f:0,cat:'bebida',tags:'gaseosa coca cola inka kola refresco'},
+  {id:'gaseosa-grande',icon:'🥤',name:'Gaseosa botella personal',unit:'botella 500ml',kcal:210,p:0,c:54,f:0,cat:'bebida',tags:'gaseosa botella coca cola inka kola'},
+  {id:'gaseosa-light',icon:'🥤',name:'Gaseosa light / zero',unit:'vaso',kcal:2,p:0,c:0,f:0,cat:'bebida',tags:'gaseosa light zero diet'},
+  {id:'chicha-morada',icon:'🟣',name:'Chicha morada',unit:'vaso',kcal:95,p:0,c:24,f:0,cat:'bebida',tags:'chicha morada'},
+  {id:'chicha-jora',icon:'🟡',name:'Chicha de jora',unit:'vaso',kcal:60,p:1,c:14,f:0,cat:'bebida',tags:'chicha jora'},
+  {id:'emoliente',icon:'🟤',name:'Emoliente',unit:'vaso',kcal:80,p:0,c:20,f:0,cat:'bebida',tags:'emoliente'},
+  {id:'yogur-bebible',icon:'🥛',name:'Yogur bebible (Gloria/Laive)',unit:'botellita',kcal:130,p:4,c:22,f:3,cat:'bebida',tags:'yogur bebible gloria laive'},
+  {id:'powerade',icon:'🥤',name:'Powerade / Gatorade',unit:'botella',kcal:130,p:0,c:34,f:0,cat:'bebida',tags:'powerade gatorade isotonica'},
+  {id:'agua-con-gas',icon:'💧',name:'Agua con gas (San Mateo)',unit:'vaso',kcal:0,p:0,c:0,f:0,cat:'bebida',tags:'agua gas san mateo'},
+
+  // ── PLATOS COMPLETOS PERUANOS ──────────────────────────────────────────────
+  {id:'arroz-pollo-completo',icon:'🍗',name:'Arroz con pollo (plato)',unit:'plato',kcal:620,p:38,c:68,f:18,cat:'plato',tags:'arroz pollo guisado plato completo'},
+  {id:'arroz-lentejas',icon:'🍚',name:'Arroz con lentejas',unit:'plato',kcal:480,p:20,c:82,f:6,cat:'plato',tags:'arroz lentejas menestra'},
+  {id:'arroz-frijoles',icon:'🍚',name:'Arroz con frijoles',unit:'plato',kcal:490,p:18,c:85,f:6,cat:'plato',tags:'arroz frijoles menestra'},
+  {id:'arroz-pescado',icon:'🐟',name:'Arroz con pescado',unit:'plato',kcal:520,p:34,c:62,f:12,cat:'plato',tags:'arroz pescado jurel caballa'},
+  {id:'arroz-carne',icon:'🥩',name:'Arroz con carne guisada',unit:'plato',kcal:580,p:32,c:64,f:18,cat:'plato',tags:'arroz carne res guisado'},
+  {id:'arroz-higado',icon:'🥩',name:'Arroz con hígado encebollado',unit:'plato',kcal:530,p:30,c:62,f:14,cat:'plato',tags:'arroz higado encebollado'},
+  {id:'arroz-huevo',icon:'🥚',name:'Arroz con huevo frito',unit:'plato',kcal:420,p:14,c:62,f:12,cat:'plato',tags:'arroz huevo frito'},
+  {id:'arroz-atun',icon:'🐟',name:'Arroz con atún salteado',unit:'plato',kcal:440,p:28,c:60,f:8,cat:'plato',tags:'arroz atun saltado'},
+  {id:'seco-pollo',icon:'🍗',name:'Seco de pollo con frijoles',unit:'plato',kcal:580,p:36,c:55,f:18,cat:'plato',tags:'seco pollo frijoles culantro'},
+  {id:'seco-res',icon:'🥩',name:'Seco de res con menestra',unit:'plato',kcal:620,p:34,c:58,f:20,cat:'plato',tags:'seco res menestra'},
+  {id:'estofado-pollo',icon:'🍗',name:'Estofado de pollo',unit:'plato',kcal:560,p:34,c:55,f:16,cat:'plato',tags:'estofado pollo papa zanahoria'},
+  {id:'estofado-res',icon:'🥩',name:'Estofado de res',unit:'plato',kcal:600,p:32,c:58,f:18,cat:'plato',tags:'estofado res papa'},
+  {id:'pollo-horno',icon:'🍗',name:'Pollo al horno con guarnición',unit:'plato',kcal:520,p:38,c:38,f:20,cat:'plato',tags:'pollo horno camote papa'},
+  {id:'sudado-pescado',icon:'🐟',name:'Sudado de pescado',unit:'plato',kcal:480,p:32,c:44,f:14,cat:'plato',tags:'sudado pescado jurel corvina'},
+  {id:'pescado-frito',icon:'🐟',name:'Pescado frito con arroz',unit:'plato',kcal:580,p:30,c:62,f:20,cat:'plato',tags:'pescado frito arroz'},
+  {id:'caldo-gallina',icon:'🍲',name:'Caldo de gallina completo',unit:'plato',kcal:340,p:24,c:32,f:10,cat:'plato',tags:'caldo gallina fideo papa'},
+  {id:'caldo-pollo',icon:'🍲',name:'Caldo de pollo',unit:'plato',kcal:220,p:18,c:18,f:6,cat:'plato',tags:'caldo pollo sopa'},
+  {id:'sopa-criolla',icon:'🍲',name:'Sopa criolla / sopa a la minuta',unit:'plato',kcal:380,p:20,c:44,f:12,cat:'plato',tags:'sopa criolla minuta fideo carne'},
+  {id:'causa-atun',icon:'🟡',name:'Causa de atún',unit:'porción',kcal:380,p:18,c:48,f:12,cat:'plato',tags:'causa atun papa amarilla palta'},
+  {id:'causa-pollo',icon:'🟡',name:'Causa de pollo',unit:'porción',kcal:400,p:20,c:48,f:14,cat:'plato',tags:'causa pollo papa'},
+  {id:'lomo-saltado',icon:'🥩',name:'Lomo saltado con arroz',unit:'plato',kcal:680,p:34,c:72,f:22,cat:'plato',tags:'lomo saltado res arroz papa'},
+  {id:'pollo-saltado',icon:'🍗',name:'Pollo saltado con arroz',unit:'plato',kcal:580,p:36,c:64,f:16,cat:'plato',tags:'pollo saltado arroz'},
+  {id:'tallarines-carne',icon:'🍝',name:'Tallarines con carne / rojos',unit:'plato',kcal:620,p:28,c:78,f:18,cat:'plato',tags:'tallarines pasta carne rojos bolognesa'},
+  {id:'tallarines-pollo',icon:'🍝',name:'Tallarines con pollo',unit:'plato',kcal:560,p:30,c:74,f:14,cat:'plato',tags:'tallarines pasta pollo'},
+  {id:'tallarines-verde',icon:'🍝',name:'Tallarines verdes con bistec',unit:'plato',kcal:640,p:32,c:70,f:22,cat:'plato',tags:'tallarines verdes pesto albahaca bistec'},
+  {id:'fideos-salteados',icon:'🍝',name:'Fideos salteados',unit:'plato',kcal:480,p:16,c:72,f:14,cat:'plato',tags:'fideos salteados chifa'},
+  {id:'chaufa-pollo',icon:'🍳',name:'Arroz chaufa de pollo',unit:'plato',kcal:560,p:28,c:68,f:16,cat:'plato',tags:'chaufa arroz pollo chifa'},
+  {id:'chaufa-mixto',icon:'🍳',name:'Arroz chaufa mixto',unit:'plato',kcal:600,p:26,c:70,f:18,cat:'plato',tags:'chaufa mixto chifa mariscos'},
+  {id:'pollo-broster',icon:'🍗',name:'Pollo a la brasa / broster',unit:'1/4 pollo',kcal:480,p:38,c:4,f:34,cat:'plato',tags:'pollo brasa broster kfc kentucky'},
+  {id:'pollo-brasa-combo',icon:'🍗',name:'Combo pollo a la brasa',unit:'combo',kcal:860,p:42,c:80,f:36,cat:'plato',tags:'pollo brasa combo papas'},
+  {id:'hamburguesa',icon:'🍔',name:'Hamburguesa casera',unit:'unidad',kcal:480,p:24,c:38,f:24,cat:'plato',tags:'hamburguesa pan carne'},
+  {id:'hot-dog',icon:'🌭',name:'Hot dog / salchipapa',unit:'plato',kcal:520,p:16,c:52,f:26,cat:'plato',tags:'hot dog salchipapa papa'},
+  {id:'maruchan',icon:'🍜',name:'Maruchán / sopa instantánea',unit:'paquete',kcal:380,p:10,c:52,f:14,cat:'plato',tags:'maruchan nissin ramen sopa instantanea fideos'},
+  {id:'maruchan-huevo',icon:'🍜',name:'Maruchán con huevo',unit:'plato',kcal:450,p:16,c:52,f:18,cat:'plato',tags:'maruchan nissin huevo ramen'},
+  {id:'papa-rellena',icon:'🥔',name:'Papa rellena',unit:'unidad',kcal:320,p:14,c:40,f:10,cat:'plato',tags:'papa rellena carne'},
+  {id:'cau-cau',icon:'🍲',name:'Cau cau con arroz',unit:'plato',kcal:520,p:24,c:62,f:16,cat:'plato',tags:'caucau mondongo papa arroz'},
+  {id:'aji-gallina',icon:'🍗',name:'Ají de gallina con arroz',unit:'plato',kcal:580,p:28,c:62,f:22,cat:'plato',tags:'aji gallina arroz papa'},
+  {id:'tacu-tacu',icon:'🍳',name:'Tacu tacu con bistec',unit:'plato',kcal:640,p:30,c:70,f:22,cat:'plato',tags:'tacu tacu bistec arroz frijoles'},
+  {id:'tortilla-cena',icon:'🥚',name:'Tortilla de huevo con verduras',unit:'plato',kcal:280,p:18,c:8,f:20,cat:'plato',tags:'tortilla huevo espinaca tomate cena'},
+  {id:'revoltillo',icon:'🥚',name:'Huevos revueltos / revoltillo',unit:'plato',kcal:250,p:16,c:4,f:18,cat:'plato',tags:'huevo revuelto revoltillo'},
+  {id:'arroz-chico-solo',icon:'🍚',name:'Arroz solo (½ taza)',unit:'porción chica',kcal:100,p:2,c:22,f:0,cat:'plato',tags:'arroz solo'},
+  {id:'arroz-normal-solo',icon:'🍚',name:'Arroz solo (1 taza)',unit:'porción normal',kcal:200,p:4,c:44,f:0,cat:'plato',tags:'arroz solo'},
+
+  // ── PROTEÍNAS SUELTAS ──────────────────────────────────────────────────────
+  {id:'huevo',icon:'🥚',name:'Huevo',unit:'unidad',kcal:70,p:6,c:0,f:5,cat:'proteina',tags:'huevo'},
+  {id:'huevo-frito',icon:'🥚',name:'Huevo frito',unit:'unidad',kcal:90,p:6,c:0,f:7,cat:'proteina',tags:'huevo frito'},
+  {id:'pechuga',icon:'🍗',name:'Pechuga a la plancha',unit:'porción',kcal:165,p:31,c:0,f:4,cat:'proteina',tags:'pechuga pollo plancha'},
+  {id:'pollo-pieza',icon:'🍗',name:'Pieza de pollo guisada',unit:'pieza',kcal:220,p:28,c:4,f:10,cat:'proteina',tags:'pollo pieza guisado'},
+  {id:'atun-lata',icon:'🐟',name:'Lata de atún al agua',unit:'lata',kcal:100,p:22,c:0,f:1,cat:'proteina',tags:'atun lata agua'},
+  {id:'pescado-porcion',icon:'🐟',name:'Pescado (jurel/caballa/corvina)',unit:'porción',kcal:180,p:26,c:0,f:8,cat:'proteina',tags:'pescado jurel caballa corvina'},
+  {id:'higado',icon:'🥩',name:'Hígado de res',unit:'porción',kcal:175,p:26,c:4,f:5,cat:'proteina',tags:'higado res'},
+  {id:'carne-res',icon:'🥩',name:'Bistec / carne de res',unit:'porción',kcal:220,p:26,c:0,f:13,cat:'proteina',tags:'bistec carne res'},
+  {id:'chorizo',icon:'🌭',name:'Chorizo / salchicha',unit:'unidad',kcal:180,p:8,c:2,f:16,cat:'proteina',tags:'chorizo salchicha'},
+  {id:'jamon',icon:'🍖',name:'Jamón del país',unit:'lonjas (3)',kcal:80,p:10,c:2,f:4,cat:'proteina',tags:'jamon pais lonjas'},
+  {id:'yogur-griego',icon:'🥛',name:'Yogur griego natural',unit:'pote',kcal:100,p:10,c:6,f:3,cat:'proteina',tags:'yogur griego natural'},
+
+  // ── ENSALADAS Y VERDURAS ───────────────────────────────────────────────────
+  {id:'ensalada-simple',icon:'🥗',name:'Plato de ensalada simple',unit:'plato',kcal:40,p:2,c:7,f:1,cat:'verdura',tags:'ensalada lechuga tomate pepino'},
+  {id:'ensalada-pollo',icon:'🥗',name:'Ensalada con pollo',unit:'plato',kcal:220,p:28,c:8,f:7,cat:'verdura',tags:'ensalada pollo completa'},
+  {id:'ensalada-atun',icon:'🥗',name:'Ensalada con atún',unit:'plato',kcal:180,p:24,c:7,f:5,cat:'verdura',tags:'ensalada atun'},
+  {id:'ensalada-palta',icon:'🥗',name:'Ensalada con palta',unit:'plato',kcal:200,p:4,c:10,f:16,cat:'verdura',tags:'ensalada palta aguacate'},
+  {id:'brocoli',icon:'🥦',name:'Brócoli salteado',unit:'porción',kcal:55,p:4,c:8,f:1,cat:'verdura',tags:'brocoli salteado'},
+  {id:'espinaca',icon:'🌿',name:'Espinaca salteada',unit:'porción',kcal:40,p:4,c:4,f:1,cat:'verdura',tags:'espinaca'},
+  {id:'vainitas',icon:'🌿',name:'Vainitas salteadas',unit:'porción',kcal:45,p:3,c:8,f:1,cat:'verdura',tags:'vainitas judias'},
+  {id:'tomate-pepino',icon:'🥒',name:'Tomate y pepino',unit:'porción',kcal:30,p:1,c:6,f:0,cat:'verdura',tags:'tomate pepino'},
+  {id:'zanahoria',icon:'🥕',name:'Zanahoria sancochada',unit:'porción',kcal:52,p:1,c:12,f:0,cat:'verdura',tags:'zanahoria'},
+  {id:'sopa-verduras',icon:'🍲',name:'Sopa de verduras',unit:'plato',kcal:120,p:6,c:16,f:2,cat:'verdura',tags:'sopa verduras'},
+  {id:'sopa-pollo-simple',icon:'🍲',name:'Sopa de pollo (sin fideo)',unit:'plato',kcal:180,p:18,c:10,f:5,cat:'verdura',tags:'sopa pollo verduras'},
+
+  // ── PAN Y DESAYUNOS ────────────────────────────────────────────────────────
+  {id:'pan-frances',icon:'🍞',name:'Pan francés',unit:'unidad',kcal:80,p:3,c:15,f:1,cat:'desayuno',tags:'pan frances bakery'},
+  {id:'pan-integral',icon:'🍞',name:'Pan integral',unit:'rebanada',kcal:70,p:3,c:13,f:1,cat:'desayuno',tags:'pan integral'},
+  {id:'pan-de-yema',icon:'🍞',name:'Pan de yema / dulce',unit:'unidad',kcal:120,p:3,c:22,f:3,cat:'desayuno',tags:'pan yema dulce'},
+  {id:'pan-palta',icon:'🥑',name:'Pan con palta',unit:'unidad',kcal:210,p:4,c:18,f:13,cat:'desayuno',tags:'pan palta aguacate'},
+  {id:'pan-mantequilla',icon:'🍞',name:'Pan con mantequilla',unit:'unidad',kcal:160,p:3,c:16,f:9,cat:'desayuno',tags:'pan mantequilla'},
+  {id:'pan-jamon',icon:'🍞',name:'Pan con jamón',unit:'unidad',kcal:200,p:12,c:18,f:8,cat:'desayuno',tags:'pan jamon sandwich'},
+  {id:'pan-huevo',icon:'🍞',name:'Pan con huevo',unit:'unidad',kcal:200,p:10,c:16,f:10,cat:'desayuno',tags:'pan huevo sandwich'},
+  {id:'avena-tazón',icon:'🥣',name:'Tazón de avena',unit:'tazón',kcal:150,p:5,c:27,f:3,cat:'desayuno',tags:'avena tazón desayuno'},
+  {id:'avena-leche',icon:'🥣',name:'Avena con leche',unit:'tazón',kcal:220,p:8,c:36,f:6,cat:'desayuno',tags:'avena leche'},
+  {id:'tostadas',icon:'🍞',name:'Tostadas (2 rebanadas)',unit:'2 tostadas',kcal:140,p:5,c:26,f:2,cat:'desayuno',tags:'tostadas pan tostado'},
+
+  // ── CARBOHIDRATOS SUELTOS ──────────────────────────────────────────────────
+  {id:'papa-sanc',icon:'🥔',name:'Papa sancochada',unit:'unidad mediana',kcal:130,p:3,c:30,f:0,cat:'carbo',tags:'papa sancochada hervida'},
+  {id:'papa-frita',icon:'🍟',name:'Papas fritas (porción)',unit:'porción',kcal:320,p:4,c:42,f:16,cat:'carbo',tags:'papas fritas'},
+  {id:'camote',icon:'🍠',name:'Camote sancochado',unit:'porción',kcal:100,p:2,c:23,f:0,cat:'carbo',tags:'camote boniato'},
+  {id:'yuca',icon:'🟤',name:'Yuca sancochada',unit:'porción',kcal:160,p:1,c:38,f:0,cat:'carbo',tags:'yuca mandioca'},
+  {id:'fideo-solo',icon:'🍝',name:'Fideos / tallarines solos',unit:'plato',kcal:260,p:9,c:52,f:2,cat:'carbo',tags:'fideos tallarines pasta'},
+  {id:'choclo',icon:'🌽',name:'Choclo sancochado',unit:'unidad',kcal:130,p:4,c:28,f:2,cat:'carbo',tags:'choclo maiz'},
+  {id:'lentejas-solas',icon:'🫘',name:'Menestra / lentejas',unit:'plato',kcal:180,p:12,c:30,f:2,cat:'carbo',tags:'lentejas menestra frijoles'},
+
+  // ── SNACKS, GALLETAS Y DULCES ──────────────────────────────────────────────
+  {id:'palta',icon:'🥑',name:'Palta (½ unidad)',unit:'½ unidad',kcal:120,p:1,c:6,f:11,cat:'snack',tags:'palta aguacate'},
+  {id:'frutos-secos',icon:'🥜',name:'Bolsita de frutos secos',unit:'bolsita',kcal:160,p:5,c:8,f:14,cat:'snack',tags:'frutos secos mani almendras nueces'},
+  {id:'mani',icon:'🥜',name:'Maní tostado',unit:'puñado',kcal:140,p:6,c:5,f:12,cat:'snack',tags:'mani cacahuate tostado'},
+  {id:'fruta-entera',icon:'🍎',name:'Fruta entera (manzana/naranja/pera)',unit:'unidad',kcal:80,p:0,c:20,f:0,cat:'snack',tags:'fruta manzana naranja pera'},
+  {id:'platano',icon:'🍌',name:'Plátano',unit:'unidad',kcal:90,p:1,c:23,f:0,cat:'snack',tags:'platano banana'},
+  {id:'mango',icon:'🥭',name:'Mango',unit:'unidad mediana',kcal:100,p:1,c:25,f:0,cat:'snack',tags:'mango'},
+  {id:'uvas',icon:'🍇',name:'Racimo de uvas',unit:'racimo pequeño',kcal:100,p:1,c:26,f:0,cat:'snack',tags:'uvas'},
+  {id:'galletas-soda',icon:'🍘',name:'Galletas de soda (paquete)',unit:'paquete',kcal:120,p:2,c:22,f:3,cat:'snack',tags:'galletas soda agua saladitas'},
+  {id:'galletas-vainilla',icon:'🍪',name:'Galletas de vainilla / dulces',unit:'paquete',kcal:150,p:2,c:26,f:5,cat:'snack',tags:'galletas vainilla dulces surtidas'},
+  {id:'galletas-oreo',icon:'🍪',name:'Galletas Oreo (3 und)',unit:'3 galletas',kcal:160,p:2,c:25,f:7,cat:'snack',tags:'oreo galletas negras'},
+  {id:'galletas-ritz',icon:'🍘',name:'Galletas Ritz / Club Social',unit:'paquete',kcal:130,p:2,c:20,f:5,cat:'snack',tags:'ritz club social galletas crackers'},
+  {id:'cubanito',icon:'🍘',name:'Cubanito / Wafer',unit:'unidad',kcal:110,p:1,c:18,f:4,cat:'snack',tags:'cubanito wafer obleas'},
+  {id:'chifle',icon:'🍟',name:'Chifles (bolsita)',unit:'bolsita',kcal:180,p:1,c:26,f:8,cat:'snack',tags:'chifles platano frito bolsita'},
+  {id:'papa-snack',icon:'🥔',name:'Papitas fritas (bolsita)',unit:'bolsita',kcal:160,p:2,c:20,f:9,cat:'snack',tags:'papitas snack chips lays'},
+  {id:'chocolate-small',icon:'🍫',name:'Chocolatito / bombón',unit:'unidad',kcal:60,p:1,c:8,f:3,cat:'snack',tags:'chocolate bombon'},
+  {id:'chocolate-bar',icon:'🍫',name:'Barra de chocolate',unit:'barra',kcal:220,p:3,c:28,f:12,cat:'snack',tags:'chocolate barra tableta'},
+  {id:'caramelo',icon:'🍬',name:'Caramelos / gomitas',unit:'puñado',kcal:100,p:0,c:26,f:0,cat:'snack',tags:'caramelo gomita dulce'},
+  {id:'picarones',icon:'🍩',name:'Picarones (2 unidades)',unit:'2 und',kcal:280,p:4,c:46,f:8,cat:'snack',tags:'picarones donuts peruanos'},
+  {id:'kekes',icon:'🧁',name:'Keke / queque (trozo)',unit:'trozo',kcal:260,p:4,c:38,f:10,cat:'snack',tags:'keke queque torta bizcocho'},
+  {id:'empanada',icon:'🥟',name:'Empanada',unit:'unidad',kcal:280,p:10,c:32,f:12,cat:'snack',tags:'empanada carne pollo'},
 ];
 
-const CAT_LABELS = {bebida:'Bebidas',proteina:'Proteínas',verdura:'Ensaladas y verduras',carbo:'Carbohidratos',snack:'Snacks y extras'};
-const CAT_ORDER = ['bebida','proteina','verdura','carbo','snack'];
+const CAT_LABELS = {
+  bebida:'☕ Bebidas y líquidos',
+  plato:'🍽 Platos completos',
+  proteina:'🥩 Proteínas sueltas',
+  verdura:'🥗 Ensaladas y verduras',
+  desayuno:'🍳 Pan y desayunos',
+  carbo:'🍚 Carbohidratos',
+  snack:'🍿 Snacks, galletas y dulces'
+};
+const CAT_ORDER = ['bebida','plato','proteina','verdura','desayuno','carbo','snack'];
 
 let selectedFoods = {};
 let currentMoment = {label:'Almuerzo', icon:'☀️'};
@@ -612,15 +713,20 @@ function searchFood(q) {
 
 function renderSuggestions(q) {
   const el = document.getElementById('food-suggestions');
-  let foods;
+  let html = '';
   if (!q) {
-    // Mostrar por categoría según momento
-    const catMap = {Almuerzo:['proteina','verdura','carbo'], Cena:['proteina','verdura'], Snack:['snack','fruta'], Bebida:['bebida']};
+    const catMap = {
+      'Desayuno':['desayuno','bebida','proteina'],
+      'Almuerzo':['plato','proteina','verdura','carbo'],
+      'Cena':['plato','proteina','verdura'],
+      'Snack':['snack','bebida','fruta'],
+      'Bebida':['bebida','snack']
+    };
     const cats = catMap[currentMoment.label] || CAT_ORDER;
-    let html = '';
     cats.forEach(cat => {
-      const items = FOODS.filter(f => f.cat === cat).slice(0, 6);
-      html += `<div class="cat-label">${CAT_LABELS[cat]}</div><div class="suggest-grid">`;
+      const items = FOODS.filter(f => f.cat === cat).slice(0, 8);
+      if (!items.length) return;
+      html += `<div class="cat-label">${CAT_LABELS[cat]||cat}</div><div class="suggest-grid">`;
       items.forEach(f => {
         const sel = selectedFoods[f.id];
         html += `<div class="suggest-item" onclick="toggleFood('${f.id}')" style="${sel?'border-color:var(--accent);background:rgba(0,229,160,0.06)':''}">
@@ -630,11 +736,16 @@ function renderSuggestions(q) {
       });
       html += '</div>';
     });
-    el.innerHTML = html;
   } else {
-    foods = FOODS.filter(f => f.name.toLowerCase().includes(q) || f.unit.toLowerCase().includes(q) || f.cat.toLowerCase().includes(q));
-    if (!foods.length) { el.innerHTML = `<div style="font-size:13px;color:var(--text3);padding:8px 0;">Sin resultados — prueba con "pollo", "arroz", "café"...</div>`; return; }
-    let html = '<div class="suggest-grid">';
+    const foods = FOODS.filter(f => {
+      const haystack = (f.name + ' ' + (f.tags||'') + ' ' + f.unit + ' ' + f.cat).toLowerCase();
+      return q.split(' ').every(w => haystack.includes(w));
+    });
+    if (!foods.length) {
+      el.innerHTML = `<div style="font-size:13px;color:var(--text3);padding:8px 0 4px;">Sin resultados para "<b>${q}</b>"</div><div style="font-size:12px;color:var(--text3);">Prueba con: pollo, arroz, café, gaseosa, maruchan, galletas...</div>`;
+      return;
+    }
+    html += '<div class="suggest-grid">';
     foods.forEach(f => {
       const sel = selectedFoods[f.id];
       html += `<div class="suggest-item" onclick="toggleFood('${f.id}')" style="${sel?'border-color:var(--accent);background:rgba(0,229,160,0.06)':''}">
@@ -643,8 +754,8 @@ function renderSuggestions(q) {
       </div>`;
     });
     html += '</div>';
-    el.innerHTML = html;
   }
+  el.innerHTML = html;
 }
 
 function toggleFood(id) {
