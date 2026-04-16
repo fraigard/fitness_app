@@ -160,7 +160,27 @@
   .suggest-name{font-size:12px;font-weight:500;line-height:1.3;}
   .suggest-cal{font-size:11px;color:var(--text2);margin-top:2px;}
   .cat-label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:0.06em;font-weight:500;margin:10px 0 6px;}
-</style>
+
+  /* Avatar YA */
+  .ya-avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#000;cursor:pointer;transition:transform 0.15s;position:relative;user-select:none;}
+  .ya-avatar:active{transform:scale(0.9);}
+  @keyframes avatarPop{0%{transform:scale(1)}30%{transform:scale(1.35) rotate(-8deg)}60%{transform:scale(0.9) rotate(5deg)}80%{transform:scale(1.1) rotate(-2deg)}100%{transform:scale(1) rotate(0deg)}}
+  .ya-avatar.pop{animation:avatarPop 0.5s ease forwards;}
+
+  /* Modal motivación */
+  .motiv-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:500;align-items:center;justify-content:center;padding:20px;}
+  .motiv-overlay.open{display:flex;animation:fadeIn 0.2s ease;}
+  .motiv-card{background:var(--bg2);border-radius:24px;padding:28px 24px;max-width:360px;width:100%;text-align:center;border:1px solid var(--border);position:relative;}
+  .motiv-emoji{font-size:52px;margin-bottom:12px;display:block;animation:avatarPop 0.6s ease 0.1s both;}
+  .motiv-title{font-size:18px;font-weight:600;margin-bottom:8px;letter-spacing:-0.3px;}
+  .motiv-text{font-size:14px;color:var(--text2);line-height:1.7;margin-bottom:20px;}
+  .motiv-stat{background:var(--bg3);border-radius:var(--r);padding:12px;margin-bottom:16px;display:flex;justify-content:space-around;}
+  .motiv-stat-item{text-align:center;}
+  .motiv-stat-val{font-size:20px;font-weight:600;color:var(--accent);display:block;}
+  .motiv-stat-lbl{font-size:11px;color:var(--text2);margin-top:2px;display:block;}
+  .motiv-close{width:100%;padding:13px;background:var(--accent);color:#000;border:none;border-radius:var(--r);font-size:15px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif;}
+  @keyframes confettiFall{0%{transform:translateY(-10px) rotate(0deg);opacity:1}100%{transform:translateY(80px) rotate(360deg);opacity:0}}
+  .confetti-dot{position:absolute;width:8px;height:8px;border-radius:50%;pointer-events:none;animation:confettiFall 0.9s ease forwards;}</style>
 </head>
 <body>
 <div class="app">
@@ -172,7 +192,23 @@
       <div class="header-title">Buenos días 👋</div>
       <div class="header-sub" id="today-date">Cargando...</div>
     </div>
-    <div class="header-avatar">JL</div>
+    <div class="ya-avatar" id="ya-avatar" onclick="openMotivModal()">YA</div>
+  </div>
+
+<!-- MODAL MOTIVACIÓN -->
+<div class="motiv-overlay" id="motiv-overlay" onclick="if(event.target===this)closeMotivModal()">
+  <div class="motiv-card" id="motiv-card">
+    <span class="motiv-emoji" id="motiv-emoji">💪</span>
+    <div class="motiv-title" id="motiv-title">¡Tú puedes, Yefri!</div>
+    <div class="motiv-text" id="motiv-text">Cada día que entrenas te acercas un paso más a los 70 kg.</div>
+    <div class="motiv-stat">
+      <div class="motiv-stat-item"><span class="motiv-stat-val" id="ms-dias">0</span><span class="motiv-stat-lbl">días activos</span></div>
+      <div class="motiv-stat-item"><span class="motiv-stat-val" id="ms-kg">0</span><span class="motiv-stat-lbl">kg bajados</span></div>
+      <div class="motiv-stat-item"><span class="motiv-stat-val" id="ms-meta">70</span><span class="motiv-stat-lbl">meta kg</span></div>
+    </div>
+    <button class="motiv-close" onclick="closeMotivModal()">¡Vamos a por ello! 🔥</button>
+  </div>
+</div>
   </div>
   <div class="content">
     <div class="card">
@@ -281,9 +317,22 @@
 
 <!-- SCREEN: ENTRENO -->
 <div class="screen" id="s-entreno">
-  <div class="header"><div><div class="header-title">Entrenamiento</div><div class="header-sub">Circuito + Bicicleta</div></div></div>
+  <div class="header">
+    <div>
+      <div class="header-title">Entrenamiento</div>
+      <div class="header-sub" id="entreno-header-sub">Cargando...</div>
+    </div>
+    <div style="width:38px;height:38px;border-radius:50%;background:rgba(0,229,160,0.15);display:flex;align-items:center;justify-content:center;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"><path d="M6 4v16"/><path d="M18 4v16"/><path d="M4 8h2"/><path d="M4 16h2"/><path d="M18 8h2"/><path d="M18 16h2"/><path d="M8 4h8"/><path d="M8 20h8"/></svg>
+    </div>
+  </div>
   <div class="content">
-    <div class="circuit-timer">
+
+    <!-- Card de hoy resaltado -->
+    <div id="entreno-hoy-card"></div>
+
+    <!-- Timer -->
+    <div class="circuit-timer" id="entreno-timer" style="display:none;">
       <div class="timer-num" id="timer-display">00:00</div>
       <div class="timer-label" id="timer-label">Listo para entrenar</div>
       <div class="timer-btns">
@@ -291,34 +340,14 @@
         <div class="timer-btn go" id="timer-go" onclick="toggleTimer()">▶ Iniciar</div>
       </div>
     </div>
-    <div class="week-tabs" id="workout-tabs">
-      <div class="week-tab active" onclick="showWorkout('circuito',this)">Circuito fuerza</div>
-      <div class="week-tab" onclick="showWorkout('hiit',this)">HIIT Bici</div>
-      <div class="week-tab" onclick="showWorkout('cardio',this)">Cardio suave</div>
-    </div>
-    <div id="w-circuito">
-      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;padding:10px;background:var(--bg3);border-radius:var(--r);">3 rondas · 60 seg descanso entre rondas · ~25 min total</div>
-      <div class="ex-card"><div class="ex-header"><div class="ex-name">Sentadillas</div><span class="ex-badge badge-green">Piernas / Glúteos</span></div><div class="ex-sets"><div class="ex-set">Ronda 1–2: 15 reps</div><div class="ex-set">Ronda 3: 20 reps</div></div><div class="ex-tip">Pies al ancho de hombros, rodillas no pasan la punta del pie. Baja despacio (2 seg), sube rápido. Variante difícil: salta al subir.</div></div>
-      <div class="ex-card"><div class="ex-header"><div class="ex-name">Flexiones</div><span class="ex-badge badge-orange">Pecho / Tríceps</span></div><div class="ex-sets"><div class="ex-set">Sem 1–2: 8–10 reps</div><div class="ex-set">Sem 3+: 12–15 reps</div></div><div class="ex-tip">Si no puedes completas: apoya rodillas. Cuerpo recto como tabla. Baja hasta casi tocar el suelo.</div></div>
-      <div class="ex-card"><div class="ex-header"><div class="ex-name">Puente de glúteos</div><span class="ex-badge badge-purple">Glúteos / Core</span></div><div class="ex-sets"><div class="ex-set">15 reps + 10 seg isométrico</div></div><div class="ex-tip">Tumbado boca arriba, pies apoyados. Eleva caderas. En la posición alta: aprieta glúteos 2 seg.</div></div>
-      <div class="ex-card"><div class="ex-header"><div class="ex-name">Plancha</div><span class="ex-badge badge-green">Core / Abdomen</span></div><div class="ex-sets"><div class="ex-set">Sem 1: 20 seg</div><div class="ex-set">Sem 3: 35 seg</div><div class="ex-set">Sem 6+: 50 seg</div></div><div class="ex-tip">Codos bajo hombros. No dejes caer las caderas. Respira. El ejercicio de core más completo.</div></div>
-      <div class="ex-card"><div class="ex-header"><div class="ex-name">Mountain climbers</div><span class="ex-badge badge-orange">Cardio + Core</span></div><div class="ex-sets"><div class="ex-set">20 reps (10 c/pierna)</div></div><div class="ex-tip">En posición de flexión, alterna rodillas al pecho rápido. Quema calorías y trabaja abdomen.</div></div>
-      <div class="ex-card"><div class="ex-header"><div class="ex-name">Zancadas</div><span class="ex-badge badge-blue">Piernas / Equilibrio</span></div><div class="ex-sets"><div class="ex-set">10 reps c/pierna</div></div><div class="ex-tip">Paso adelante largo, rodilla trasera casi toca el suelo. Vuelve al centro. Alterna piernas.</div></div>
-      <div class="ex-card"><div class="ex-header"><div class="ex-name">Superman</div><span class="ex-badge badge-purple">Espalda baja</span></div><div class="ex-sets"><div class="ex-set">12 reps · 2 seg arriba</div></div><div class="ex-tip">Boca abajo, brazos estirados. Levanta brazos y piernas simultáneamente. Protege la espalda del homeoffice.</div></div>
-      <button class="btn-primary" style="margin-top:8px;" onclick="logWorkout('circuito')">✓ Registrar sesión completada</button>
-    </div>
-    <div id="w-hiit" style="display:none;">
-      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;padding:10px;background:var(--bg3);border-radius:var(--r);">Jueves · Máxima quema de grasa · 30–35 min</div>
-      <div class="ex-card"><div class="ex-header"><div class="ex-name">Calentamiento</div><span class="ex-badge badge-green">5 min</span></div><div class="ex-tip">Pedalea sin resistencia a ritmo muy suave. Activa piernas progresivamente.</div></div>
-      <div class="ex-card" style="border:1px solid rgba(255,107,53,0.3);"><div class="ex-header"><div class="ex-name">Intervalos</div><span class="ex-badge badge-orange">Sem 1–2: 8 rondas</span></div><div class="ex-sets"><div class="ex-set" style="background:rgba(255,107,53,0.1);color:var(--accent3);">30s FUERTE</div><div class="ex-set">90s suave</div><div class="ex-set">Sem 3–4: 40s/80s ×10</div><div class="ex-set">Sem 5–8: 45s/60s ×12</div></div><div class="ex-tip">Fuerte = no puedes hablar. Suave = recuperas. El esfuerzo máximo activa la quema de grasa post-entreno (EPOC).</div></div>
-      <div class="ex-card"><div class="ex-header"><div class="ex-name">Enfriamiento</div><span class="ex-badge badge-blue">5 min</span></div><div class="ex-tip">Pedalea muy suave. Estira cuádriceps 30 seg c/pierna. No pares de golpe.</div></div>
-      <button class="btn-primary" style="margin-top:8px;" onclick="logWorkout('hiit')">✓ Registrar HIIT completado</button>
-    </div>
-    <div id="w-cardio" style="display:none;">
-      <div style="font-size:13px;color:var(--text2);margin-bottom:12px;padding:10px;background:var(--bg3);border-radius:var(--r);">Lunes / Sábado · Ritmo cómodo · 35–60 min</div>
-      <div class="ex-card"><div class="ex-header"><div class="ex-name">Bici ritmo constante</div><span class="ex-badge badge-green">Zona 2</span></div><div class="ex-sets"><div class="ex-set">Sem 1–2: 35 min</div><div class="ex-set">Sem 3–4: 45 min</div><div class="ex-set">Sem 5–8: 50 min</div><div class="ex-set">Sábado: 55–60 min</div></div><div class="ex-tip">Puedes hablar con esfuerzo. FC objetivo: 120–140 bpm. Esta zona quema principalmente grasa como combustible.</div></div>
-      <button class="btn-primary" style="margin-top:8px;" onclick="logWorkout('cardio')">✓ Registrar cardio completado</button>
-    </div>
+
+    <!-- Detalle del entreno de hoy -->
+    <div id="entreno-hoy-detalle"></div>
+
+    <!-- Semana completa -->
+    <div class="section-title" style="margin-top:20px;">Semana completa</div>
+    <div id="entreno-semana"></div>
+
   </div>
 </div>
 
@@ -454,7 +483,7 @@
     <span>Ayuno</span>
   </button>
   <button class="nav-btn" id="nav-entreno" onclick="showScreen('entreno')">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 010 8h-1"/><path d="M2 8h16v9a4 4 0 01-4 4H6a4 4 0 01-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16"/><path d="M18 4v16"/><path d="M4 8h2"/><path d="M4 16h2"/><path d="M18 8h2"/><path d="M18 16h2"/><path d="M8 4h8"/><path d="M8 20h8"/></svg>
     <span>Entreno</span>
   </button>
   <button class="nav-btn" id="nav-recetas" onclick="showScreen('recetas')">
@@ -531,8 +560,262 @@ const dias=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'
 const meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const now=new Date();
 document.getElementById('today-date').textContent=`${dias[now.getDay()]}, ${now.getDate()} de ${meses[now.getMonth()]}`;
-function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('s-'+name).classList.add('active');document.getElementById('nav-'+name).classList.add('active');if(name==='progreso')updateProgresoScreen();if(name==='zepp')updateZeppScreen();if(name==='recetas')renderMenuScreen();}
-function showWorkout(name,el){['circuito','hiit','cardio'].forEach(w=>{document.getElementById('w-'+w).style.display='none';});document.getElementById('w-'+name).style.display='block';document.querySelectorAll('#workout-tabs .week-tab').forEach(t=>t.classList.remove('active'));el.classList.add('active');}
+function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));document.getElementById('s-'+name).classList.add('active');document.getElementById('nav-'+name).classList.add('active');if(name==='progreso')updateProgresoScreen();if(name==='zepp')updateZeppScreen();if(name==='recetas')renderMenuScreen();if(name==='entreno')renderEntrenoScreen();}
+function showWorkout(name,el){} // legacy stub
+
+// ── PLAN DE ENTRENAMIENTO POR DÍA ────────────────────────────────────────────
+// Semana base: Lun=cardio, Mar=fuerza, Mié=descanso, Jue=hiit, Vie=fuerza, Sáb=cardio largo, Dom=descanso
+const WORKOUT_WEEK = {
+  1: { // Lunes
+    tipo:'cardio', icono:'🚴', color:'rgba(0,229,160,0.15)', colorText:'var(--accent)',
+    nombre:'Cardio en bicicleta',
+    duracion:'35–45 min',
+    descripcion:'Ritmo constante y cómodo. Puedes hablar con esfuerzo pero te cansas. Esta zona quema principalmente grasa.',
+    kcal: 380,
+    logKey:'cardio',
+    fases:[
+      {sem:'Sem 1–2', dur:'35 min', detalle:'Resistencia baja-media. FC 120–135 bpm.'},
+      {sem:'Sem 3–4', dur:'40 min', detalle:'Sube resistencia un nivel. FC 130–140 bpm.'},
+      {sem:'Sem 5–8', dur:'45–50 min', detalle:'Ritmo sostenido. FC 135–145 bpm.'},
+    ],
+    ejercicios: null
+  },
+  2: { // Martes
+    tipo:'fuerza', icono:'💪', color:'rgba(215,90,48,0.15)', colorText:'var(--accent3)',
+    nombre:'Circuito de fuerza A',
+    duracion:'25–30 min',
+    descripcion:'3 rondas completas. 60 seg de descanso entre rondas. Sin equipamiento.',
+    kcal: 250,
+    logKey:'circuito',
+    fases: null,
+    ejercicios:[
+      {nombre:'Sentadillas',musculo:'Piernas / Glúteos',badge:'badge-green',
+       series:'3 × 15 reps (sem 3+: 20 reps)',
+       tip:'Pies al ancho de hombros. Baja 2 seg, sube rápido. Rodillas no pasan la punta del pie. Avanzado: salta al subir.'},
+      {nombre:'Flexiones',musculo:'Pecho / Tríceps',badge:'badge-orange',
+       series:'3 × 10 reps (sem 3+: 15 reps)',
+       tip:'Cuerpo recto como tabla. Si no puedes completas, apoya rodillas. Baja hasta casi tocar el pecho.'},
+      {nombre:'Puente de glúteos',musculo:'Glúteos / Core',badge:'badge-purple',
+       series:'3 × 15 reps + 10 seg isométrico',
+       tip:'Tumbado boca arriba, pies apoyados. Eleva caderas y aprieta glúteos 2 seg arriba.'},
+      {nombre:'Plancha',musculo:'Core / Abdomen',badge:'badge-green',
+       series:'Sem 1: 20 seg · Sem 3: 35 seg · Sem 6+: 50 seg',
+       tip:'Codos bajo hombros. No dejes caer las caderas. Respira lento. El core más efectivo.'},
+      {nombre:'Mountain climbers',musculo:'Cardio + Core',badge:'badge-orange',
+       series:'3 × 20 reps (10 c/pierna)',
+       tip:'Posición de flexión, alterna rodillas al pecho rápido. Mantén cadera baja.'},
+      {nombre:'Superman',musculo:'Espalda baja',badge:'badge-purple',
+       series:'3 × 12 reps · 2 seg arriba',
+       tip:'Boca abajo, brazos al frente. Levanta brazos y piernas al mismo tiempo. Protege la espalda del homeoffice.'},
+    ]
+  },
+  3: { // Miércoles
+    tipo:'descanso', icono:'🚶', color:'rgba(136,135,128,0.12)', colorText:'var(--text2)',
+    nombre:'Descanso activo',
+    duracion:'20–30 min caminata',
+    descripcion:'Camina tranquilo, estira, muévete. No es un día libre total — el movimiento suave acelera la recuperación y la quema de grasa.',
+    kcal: 150,
+    logKey:'descanso',
+    fases: null,
+    ejercicios:[
+      {nombre:'Caminata suave',musculo:'Todo el cuerpo',badge:'badge-green',
+       series:'20–30 min a paso normal',
+       tip:'Al ir o volver del colegio. Sin esfuerzo, solo movimiento. El cuerpo recupera mientras caminas.'},
+      {nombre:'Estiramiento de cuádriceps',musculo:'Piernas',badge:'badge-blue',
+       series:'30 seg cada pierna × 2',
+       tip:'De pie, dobla la rodilla y agarra el pie con la mano. Mantén el equilibrio.'},
+      {nombre:'Estiramiento de espalda',musculo:'Espalda / Postura',badge:'badge-blue',
+       series:'30 seg × 2',
+       tip:'Siéntate en el piso, abraza las rodillas y arquea la espalda. Ideal para el homeoffice.'},
+      {nombre:'Rotación de cuello y hombros',musculo:'Cuello / Hombros',badge:'badge-purple',
+       series:'10 rotaciones c/lado',
+       tip:'Lento y controlado. No fuerces. Libera tensión acumulada frente al computador.'},
+    ]
+  },
+  4: { // Jueves
+    tipo:'hiit', icono:'🔥', color:'rgba(255,107,53,0.18)', colorText:'#ff6b35',
+    nombre:'HIIT en bicicleta',
+    duracion:'30–35 min',
+    descripcion:'La sesión más importante de la semana. Intervalos de alta intensidad. Máxima quema de grasa en el menor tiempo posible.',
+    kcal: 460,
+    logKey:'hiit',
+    fases:[
+      {sem:'Calentamiento', dur:'5 min', detalle:'Pedalea sin resistencia, muy suave. Activa las piernas.'},
+      {sem:'Sem 1–2: 8 rondas', dur:'30s fuerte / 90s suave', detalle:'Fuerte = no puedes hablar. Suave = recuperas completamente.'},
+      {sem:'Sem 3–4: 10 rondas', dur:'40s fuerte / 80s suave', detalle:'Aumenta la resistencia en los bloques fuertes.'},
+      {sem:'Sem 5–8: 12 rondas', dur:'45s fuerte / 60s suave', detalle:'Nivel avanzado. Máxima intensidad posible en los bloques fuertes.'},
+      {sem:'Enfriamiento', dur:'5 min', detalle:'Pedalea muy suave. Estira cuádriceps 30 seg c/pierna al terminar.'},
+    ],
+    ejercicios: null
+  },
+  5: { // Viernes
+    tipo:'fuerza', icono:'💪', color:'rgba(215,90,48,0.15)', colorText:'var(--accent3)',
+    nombre:'Circuito de fuerza B',
+    duracion:'25–30 min',
+    descripcion:'3 rondas. Variante del martes para trabajar músculos diferentes. 60 seg de descanso entre rondas.',
+    kcal: 250,
+    logKey:'circuito',
+    fases: null,
+    ejercicios:[
+      {nombre:'Zancadas',musculo:'Piernas / Equilibrio',badge:'badge-blue',
+       series:'3 × 10 reps por pierna',
+       tip:'Paso largo adelante, rodilla trasera casi toca el suelo. Alterna piernas. Avanzado: zancadas caminando.'},
+      {nombre:'Flexiones inclinadas',musculo:'Pecho alto / Hombros',badge:'badge-orange',
+       series:'3 × 10 reps',
+       tip:'Manos en una silla o pared. Más fácil que la flexión normal. Ideal para construir la base.'},
+      {nombre:'Sentadilla sumo',musculo:'Glúteos / Aductores',badge:'badge-green',
+       series:'3 × 15 reps',
+       tip:'Pies más separados que los hombros, puntas hacia afuera. Baja profundo. Activa más el glúteo.'},
+      {nombre:'Plancha lateral',musculo:'Oblicuos / Core',badge:'badge-purple',
+       series:'Sem 1: 15 seg c/lado · Sem 3+: 25 seg c/lado',
+       tip:'Apoya en el codo y el pie lateral. Cadera arriba. Alterna lados.'},
+      {nombre:'Elevación de piernas',musculo:'Abdomen bajo',badge:'badge-green',
+       series:'3 × 12 reps',
+       tip:'Tumbado boca arriba, piernas rectas. Eleva hasta 90° y baja lento sin tocar el suelo.'},
+      {nombre:'Superman',musculo:'Espalda baja',badge:'badge-purple',
+       series:'3 × 12 reps',
+       tip:'Igual que el martes. Imprescindible para contrarrestar el daño postural del homeoffice.'},
+    ]
+  },
+  6: { // Sábado
+    tipo:'cardio-largo', icono:'🚴', color:'rgba(0,229,160,0.15)', colorText:'var(--accent)',
+    nombre:'Cardio largo — sesión principal',
+    duracion:'50–60 min',
+    descripcion:'La sesión de mayor quema de grasa de la semana por duración. Ritmo cómodo y constante. Pon música o podcast — disfrútala.',
+    kcal: 500,
+    logKey:'cardio',
+    fases:[
+      {sem:'Sem 1–2', dur:'45 min', detalle:'Ritmo muy cómodo. FC 115–130 bpm. Si puedes cantar, bien.'},
+      {sem:'Sem 3–4', dur:'50 min', detalle:'Sube un poco la resistencia a mitad de sesión.'},
+      {sem:'Sem 5–8', dur:'55–60 min', detalle:'Ritmo sostenido. Puedes variar: 10 min suave, 10 min medio, 10 min suave.'},
+    ],
+    ejercicios: null
+  },
+  0: { // Domingo
+    tipo:'descanso-total', icono:'😴', color:'rgba(136,135,128,0.1)', colorText:'var(--text3)',
+    nombre:'Descanso total',
+    duracion:'Recuperación completa',
+    descripcion:'El cuerpo quema grasa y reconstruye músculo en reposo. El descanso no es perder el día — es parte del plan. Duerme bien.',
+    kcal: 0,
+    logKey: null,
+    fases: null,
+    ejercicios:[
+      {nombre:'Sueño reparador',musculo:'Todo el cuerpo',badge:'badge-blue',
+       series:'7.5–8 horas mínimo',
+       tip:'El sueño es cuando más hormona de crecimiento produces. Sin él, el cortisol bloquea la quema de grasa.'},
+      {nombre:'Hidratación',musculo:'Recuperación',badge:'badge-green',
+       series:'2–3 litros de agua',
+       tip:'Los músculos se reparan con agua. Toma agua constantemente durante el día.'},
+      {nombre:'Estiramientos suaves (opcional)',musculo:'Flexibilidad',badge:'badge-purple',
+       series:'10–15 min si quieres',
+       tip:'Yoga suave, estiramientos en el piso. Solo si te apetece. Sin forzar nada.'},
+    ]
+  }
+};
+
+function getDayWorkout(weekday) {
+  return WORKOUT_WEEK[weekday] || WORKOUT_WEEK[0];
+}
+
+function renderEntrenoScreen() {
+  const today = new Date();
+  const weekday = today.getDay(); // 0=Dom ... 6=Sáb
+  const todayIdx = getDayIndex(today);
+  const semana = Math.floor(todayIdx / 7) + 1;
+  const workout = getDayWorkout(weekday);
+
+  // Header
+  document.getElementById('entreno-header-sub').textContent =
+    `${DIAS_NOMBRE[weekday]} · Semana ${Math.min(semana,8)} del plan`;
+
+  // Card de hoy
+  const tieneEjercicio = workout.logKey && workout.logKey !== 'descanso';
+  document.getElementById('entreno-hoy-card').innerHTML = `
+    <div style="background:${workout.color};border:1px solid ${workout.colorText === 'var(--accent)' ? 'rgba(0,229,160,0.3)' : workout.colorText === 'var(--accent3)' ? 'rgba(215,90,48,0.3)' : 'rgba(136,135,128,0.2)'};border-radius:var(--r2);padding:16px;margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px;">
+        <div>
+          <div style="font-size:11px;color:${workout.colorText};text-transform:uppercase;letter-spacing:0.08em;font-weight:500;margin-bottom:4px;">Hoy — ${DIAS_NOMBRE[weekday]}</div>
+          <div style="font-size:20px;font-weight:600;">${workout.icono} ${workout.nombre}</div>
+          <div style="font-size:12px;color:var(--text2);margin-top:4px;">⏱ ${workout.duracion} · 🔥 ~${workout.kcal} kcal</div>
+        </div>
+        <div style="font-size:11px;padding:4px 10px;border-radius:20px;background:var(--bg2);color:var(--text2);border:1px solid var(--border);white-space:nowrap;">Sem ${Math.min(semana,8)}/8</div>
+      </div>
+      <p style="font-size:13px;color:var(--text2);line-height:1.6;">${workout.descripcion}</p>
+    </div>`;
+
+  // Timer (solo si hay ejercicio real)
+  document.getElementById('entreno-timer').style.display = tieneEjercicio ? 'block' : 'none';
+
+  // Detalle
+  let html = '';
+
+  if (workout.fases) {
+    html += `<div style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">Progresión por semana</div>`;
+    workout.fases.forEach(f => {
+      const isCurrentPhase = f.sem.toLowerCase().includes('sem') && semana >= 1;
+      html += `<div class="ex-card" style="margin-bottom:8px;${isCurrentPhase && f.sem.includes(String(semana <= 2 ? '1' : semana <= 4 ? '3' : '5')) ? 'border:1px solid rgba(0,229,160,0.4);' : ''}">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div style="font-size:14px;font-weight:600;">${f.sem}</div>
+          <div class="ex-badge badge-green" style="font-size:11px;">${f.dur}</div>
+        </div>
+        <div style="font-size:12px;color:var(--text2);line-height:1.5;">${f.detalle}</div>
+      </div>`;
+    });
+  }
+
+  if (workout.ejercicios) {
+    html += `<div style="font-size:13px;font-weight:500;color:var(--text2);margin:12px 0 8px;text-transform:uppercase;letter-spacing:0.06em;">${workout.tipo === 'descanso' || workout.tipo === 'descanso-total' ? 'Guía del día' : 'Ejercicios — 3 rondas'}</div>`;
+    if (workout.tipo === 'fuerza') {
+      html += `<div style="font-size:13px;color:var(--text2);margin-bottom:10px;padding:10px;background:var(--bg3);border-radius:var(--r);">3 rondas completas · 60 seg descanso entre rondas · ~${workout.duracion}</div>`;
+    }
+    workout.ejercicios.forEach((ex, i) => {
+      html += `<div class="ex-card" style="margin-bottom:8px;">
+        <div class="ex-header">
+          <div>
+            <div style="font-size:11px;color:var(--text3);font-weight:500;margin-bottom:2px;">${i+1}</div>
+            <div class="ex-name">${ex.nombre}</div>
+          </div>
+          <span class="ex-badge ${ex.badge}">${ex.musculo}</span>
+        </div>
+        <div class="ex-sets"><div class="ex-set">${ex.series}</div></div>
+        <div class="ex-tip">${ex.tip}</div>
+      </div>`;
+    });
+  }
+
+  if (workout.logKey && workout.logKey !== 'descanso') {
+    const labels = {circuito:'Circuito de fuerza',hiit:'HIIT bici',cardio:'Cardio bici'};
+    html += `<button class="btn-primary" style="margin-top:8px;" onclick="logWorkout('${workout.logKey}')">✓ Registrar sesión completada (+${workout.kcal} kcal)</button>`;
+  }
+
+  document.getElementById('entreno-hoy-detalle').innerHTML = html;
+
+  // Semana completa
+  const diasOrder = [1,2,3,4,5,6,0]; // Lun→Dom
+  let semHtml = '';
+  diasOrder.forEach(d => {
+    const w = WORKOUT_WEEK[d];
+    const isToday = d === weekday;
+    const colorBorder = isToday ? (w.colorText === 'var(--accent)' ? 'rgba(0,229,160,0.5)' : w.colorText === 'var(--accent3)' ? 'rgba(215,90,48,0.5)' : 'rgba(136,135,128,0.3)') : 'var(--border)';
+    semHtml += `<div style="border:1px solid ${colorBorder};border-radius:var(--r);padding:12px 14px;margin-bottom:8px;background:${isToday ? w.color : 'var(--bg3)'};">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:34px;height:34px;border-radius:10px;background:var(--bg2);display:flex;align-items:center;justify-content:center;font-size:18px;">${w.icono}</div>
+          <div>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span style="font-size:14px;font-weight:${isToday?'600':'500'};color:${isToday?w.colorText:'var(--text)'};">${DIAS_NOMBRE[d]}</span>
+              ${isToday ? '<span style="font-size:10px;background:rgba(0,229,160,0.15);color:var(--accent);padding:2px 6px;border-radius:10px;font-weight:500;">Hoy</span>' : ''}
+            </div>
+            <div style="font-size:12px;color:var(--text2);margin-top:2px;">${w.nombre} · ${w.duracion}</div>
+          </div>
+        </div>
+        <div style="font-size:13px;color:var(--text3);">${w.kcal > 0 ? '🔥 ' + w.kcal : '—'}</div>
+      </div>
+    </div>`;
+  });
+  document.getElementById('entreno-semana').innerHTML = semHtml;
+}
+// ─────────────────────────────────────────────────────────────────────────────
 let timerInterval,timerSecs=0,timerRunning=false;
 function toggleTimer(){if(timerRunning){clearInterval(timerInterval);timerRunning=false;document.getElementById('timer-go').textContent='▶ Continuar';}else{timerRunning=true;document.getElementById('timer-go').textContent='⏸ Pausar';timerInterval=setInterval(()=>{timerSecs++;const m=String(Math.floor(timerSecs/60)).padStart(2,'0');const s=String(timerSecs%60).padStart(2,'0');document.getElementById('timer-display').textContent=m+':'+s;},1000);}}
 function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerSecs=0;document.getElementById('timer-display').textContent='00:00';document.getElementById('timer-go').textContent='▶ Iniciar';}
@@ -1268,8 +1551,88 @@ function changeWeek(dir) {
   document.getElementById('prev-week-btn').style.opacity = wIdx <= 0 ? '0.3' : '1';
 }
 // ─────────────────────────────────────────────────────────────────────────────
+// ── AVATAR YA — MODAL DE MOTIVACIÓN ─────────────────────────────────────────
+const MOTIVACIONES = [
+  {emoji:'💪',titulo:'¡Eso es, Yefri!',texto:'Cada vez que tocas la bicicleta estás reescribiendo tu historia. No pares.'},
+  {emoji:'🔥',titulo:'El fuego no se apaga',texto:'Ya llevas días construyendo el hábito más difícil: empezar. Lo demás es mantener.'},
+  {emoji:'🎯',titulo:'La meta está más cerca',texto:'Cada kilo menos es una victoria que nadie te puede quitar. Sigue sumando.'},
+  {emoji:'🚴',titulo:'La bici no miente',texto:'El sudor de hoy es el peso de menos mañana. Cada pedaleo cuenta.'},
+  {emoji:'🌅',titulo:'Buenos días, campeón',texto:'Hoy tienes otra oportunidad de ser mejor que ayer. Aprovéchala.'},
+  {emoji:'⚡',titulo:'Modo bestia activado',texto:'El ayuno de hoy, el entreno de hoy, la cena ligera de hoy — todo suma. Todo vale.'},
+  {emoji:'🏆',titulo:'70 kg es tuyo',texto:'No es una ilusión. Es matemática: déficit + constancia = resultado. Tú ya lo sabes.'},
+  {emoji:'💎',titulo:'Diamantes bajo presión',texto:'Los días difíciles son los que más te forjan. Si hoy fue duro, mañana eres más fuerte.'},
+  {emoji:'🌊',titulo:'Fluye, Yefri',texto:'No tienes que ser perfecto. Solo tienes que seguir. Un día a la vez, un kilo a la vez.'},
+  {emoji:'🦁',titulo:'El león no para',texto:'Tu familia te ve. Tus hijos te ven. Eres el ejemplo que ellos necesitan ver.'},
+  {emoji:'🚀',titulo:'Despegando',texto:'El cuerpo que estás construyendo es el resultado del Yefri que decidió no rendirse.'},
+  {emoji:'❤️',titulo:'Cuídate, Yefri',texto:'Esto no es solo estética. Es energía, salud, y años de vida para estar con los que amas.'},
+  {emoji:'🌟',titulo:'Brilla diferente',texto:'La mayoría abandona en la semana 2. Tú no eres la mayoría. Tú eres Yefri Altamirano.'},
+  {emoji:'😤',titulo:'Sin excusas',texto:'Homeoffice, niños, trabajo — y aun así entrenas. Eso se llama carácter. Eso se llama voluntad.'},
+  {emoji:'🎵',titulo:'Ritmo propio',texto:'No compitas con nadie más. Compite con el Yefri de ayer. Y hoy ya vas ganando.'},
+];
+
+let lastMotivIdx = -1;
+
+function openMotivModal() {
+  // Animación del avatar
+  const av = document.getElementById('ya-avatar');
+  av.classList.remove('pop');
+  void av.offsetWidth;
+  av.classList.add('pop');
+
+  // Elegir frase aleatoria (sin repetir la anterior)
+  let idx;
+  do { idx = Math.floor(Math.random() * MOTIVACIONES.length); } while (idx === lastMotivIdx);
+  lastMotivIdx = idx;
+  const m = MOTIVACIONES[idx];
+
+  // Actualizar contenido
+  document.getElementById('motiv-emoji').textContent = m.emoji;
+  document.getElementById('motiv-title').textContent = m.titulo;
+  document.getElementById('motiv-text').textContent = m.texto;
+
+  // Stats actualizados
+  const kgBajados = Math.max(0, 81.5 - state.peso).toFixed(1);
+  document.getElementById('ms-dias').textContent = state.sessions.length;
+  document.getElementById('ms-kg').textContent = kgBajados;
+  document.getElementById('ms-meta').textContent = '70 kg';
+
+  // Confetti
+  lanzarConfetti();
+
+  // Abrir
+  document.getElementById('motiv-overlay').classList.add('open');
+}
+
+function closeMotivModal() {
+  document.getElementById('motiv-overlay').classList.remove('open');
+}
+
+function lanzarConfetti() {
+  const card = document.getElementById('motiv-card');
+  const colores = ['#00e5a0','#0099ff','#ff6b35','#c77dff','#ffd166','#ef476f'];
+  for (let i = 0; i < 18; i++) {
+    setTimeout(() => {
+      const dot = document.createElement('div');
+      dot.className = 'confetti-dot';
+      dot.style.cssText = `
+        left:${10 + Math.random() * 80}%;
+        top:${Math.random() * 30}%;
+        background:${colores[Math.floor(Math.random() * colores.length)]};
+        width:${6 + Math.random() * 6}px;
+        height:${6 + Math.random() * 6}px;
+        border-radius:${Math.random() > 0.5 ? '50%' : '2px'};
+        animation-duration:${0.7 + Math.random() * 0.6}s;
+        animation-delay:${Math.random() * 0.3}s;
+      `;
+      card.appendChild(dot);
+      setTimeout(() => dot.remove(), 1400);
+    }, i * 30);
+  }
+}
+// ─────────────────────────────────────────────────────────────────────────────
 updateHome();
 renderMenuScreen();
+renderEntrenoScreen();
 </script>
 </body>
 </html>
