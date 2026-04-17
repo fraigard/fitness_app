@@ -513,6 +513,7 @@
       <div class="food-moment" id="fm-cena" onclick="setMoment('Cena','🌙',this)">🌙 Cena</div>
       <div class="food-moment" id="fm-snack" onclick="setMoment('Snack','🍎',this)">🍿 Snack</div>
       <div class="food-moment" id="fm-bebida" onclick="setMoment('Bebida','☕',this)">☕ Bebida</div>
+      <div class="food-moment" id="fm-trago" onclick="setMoment('Trago','🍷',this)">🍷 Trago</div>
     </div>
 
     <!-- Búsqueda rápida -->
@@ -956,6 +957,76 @@ const FOODS = [
   {id:'picarones',icon:'🍩',name:'Picarones (2 unidades)',unit:'2 und',kcal:280,p:4,c:46,f:8,cat:'snack',tags:'picarones donuts peruanos'},
   {id:'kekes',icon:'🧁',name:'Keke / queque (trozo)',unit:'trozo',kcal:260,p:4,c:38,f:10,cat:'snack',tags:'keke queque torta bizcocho'},
   {id:'empanada',icon:'🥟',name:'Empanada',unit:'unidad',kcal:280,p:10,c:32,f:12,cat:'snack',tags:'empanada carne pollo'},
+
+  // ── FRUTAS INDIVIDUALES ────────────────────────────────────────────────────
+  {id:'ensalada-frutas',icon:'🍓',name:'Ensalada de frutas',unit:'bowl',kcal:130,p:1,c:32,f:0,cat:'fruta',tags:'ensalada frutas bowl mix'},
+  {id:'naranja',icon:'🍊',name:'Naranja',unit:'unidad',kcal:62,p:1,c:15,f:0,cat:'fruta',tags:'naranja citrico'},
+  {id:'manzana',icon:'🍎',name:'Manzana',unit:'unidad',kcal:80,p:0,c:21,f:0,cat:'fruta',tags:'manzana'},
+  {id:'platano-f',icon:'🍌',name:'Plátano',unit:'unidad',kcal:90,p:1,c:23,f:0,cat:'fruta',tags:'platano banana'},
+  {id:'mango-f',icon:'🥭',name:'Mango',unit:'unidad mediana',kcal:100,p:1,c:25,f:0,cat:'fruta',tags:'mango'},
+  {id:'papaya-f',icon:'🟠',name:'Papaya (trozo)',unit:'trozo mediano',kcal:55,p:1,c:14,f:0,cat:'fruta',tags:'papaya'},
+  {id:'pina-f',icon:'🍍',name:'Piña (trozo)',unit:'trozo',kcal:50,p:1,c:13,f:0,cat:'fruta',tags:'pina ananas'},
+  {id:'sandia-f',icon:'🍉',name:'Sandía (tajada)',unit:'tajada',kcal:45,p:1,c:11,f:0,cat:'fruta',tags:'sandia'},
+  {id:'uvas-f',icon:'🍇',name:'Uvas (racimo)',unit:'racimo pequeño',kcal:100,p:1,c:26,f:0,cat:'fruta',tags:'uvas'},
+  {id:'fresa-f',icon:'🍓',name:'Fresas',unit:'tazón',kcal:50,p:1,c:12,f:0,cat:'fruta',tags:'fresas frutillas'},
+  {id:'pera-f',icon:'🍐',name:'Pera',unit:'unidad',kcal:85,p:1,c:22,f:0,cat:'fruta',tags:'pera'},
+  {id:'melon-f',icon:'🍈',name:'Melón (tajada)',unit:'tajada',kcal:50,p:1,c:12,f:0,cat:'fruta',tags:'melon'},
+  {id:'durazno-f',icon:'🍑',name:'Durazno / melocotón',unit:'unidad',kcal:60,p:1,c:15,f:0,cat:'fruta',tags:'durazno melocoton'},
+  {id:'maracuya-f',icon:'🟡',name:'Maracuyá',unit:'unidad',kcal:40,p:1,c:10,f:0,cat:'fruta',tags:'maracuya passion fruit'},
+  {id:'limon-f',icon:'🍋',name:'Limón',unit:'unidad',kcal:15,p:0,c:5,f:0,cat:'fruta',tags:'limon citrico'},
+  {id:'guanabana-f',icon:'🟢',name:'Guanábana (trozo)',unit:'trozo',kcal:65,p:1,c:16,f:0,cat:'fruta',tags:'guanabana soursop'},
+  {id:'chirimoya-f',icon:'🟢',name:'Chirimoya',unit:'unidad pequeña',kcal:100,p:2,c:25,f:0,cat:'fruta',tags:'chirimoya custard apple'},
+  {id:'coco-f',icon:'🥥',name:'Coco (trozo)',unit:'trozo',kcal:160,p:2,c:7,f:15,cat:'fruta',tags:'coco coconut'},
+
+  // ── LÁCTEOS Y QUESOS ───────────────────────────────────────────────────────
+  {id:'yogur-natural',icon:'🥛',name:'Yogur natural (tarro)',unit:'tarro',kcal:140,p:8,c:18,f:4,cat:'lacteo',tags:'yogur natural tarro gloria'},
+  {id:'yogur-griego-l',icon:'🥛',name:'Yogur griego',unit:'pote',kcal:100,p:10,c:6,f:3,cat:'lacteo',tags:'yogur griego natural'},
+  {id:'yogur-fresa',icon:'🍓',name:'Yogur de fresa / frutas',unit:'pote',kcal:150,p:5,c:26,f:3,cat:'lacteo',tags:'yogur fresa frutas sabor'},
+  {id:'queso-fresco',icon:'🧀',name:'Queso fresco',unit:'trozo / lonjas',kcal:120,p:8,c:2,f:9,cat:'lacteo',tags:'queso fresco blanco lonjas'},
+  {id:'queso-edam',icon:'🧀',name:'Queso edam / gouda',unit:'lonjas (2)',kcal:140,p:10,c:1,f:11,cat:'lacteo',tags:'queso edam gouda amarillo lonjas'},
+  {id:'queso-parmesano',icon:'🧀',name:'Queso parmesano (rallado)',unit:'cucharada',kcal:55,p:5,c:0,f:4,cat:'lacteo',tags:'queso parmesano rallado'},
+  {id:'queso-crema',icon:'🧀',name:'Queso crema / Philadelphia',unit:'cucharada',kcal:70,p:2,c:1,f:7,cat:'lacteo',tags:'queso crema philadelphia untar'},
+  {id:'mantequilla',icon:'🧈',name:'Mantequilla',unit:'cucharadita',kcal:70,p:0,c:0,f:8,cat:'lacteo',tags:'mantequilla butter'},
+  {id:'margarina',icon:'🧈',name:'Margarina',unit:'cucharadita',kcal:60,p:0,c:0,f:7,cat:'lacteo',tags:'margarina'},
+  {id:'leche-l',icon:'🥛',name:'Vaso de leche',unit:'vaso',kcal:120,p:6,c:12,f:5,cat:'lacteo',tags:'leche vaso'},
+  {id:'leche-condensada',icon:'🥛',name:'Leche condensada (cda)',unit:'cucharada',kcal:60,p:1,c:11,f:2,cat:'lacteo',tags:'leche condensada'},
+
+  // ── EMBUTIDOS Y FIAMBRES ───────────────────────────────────────────────────
+  {id:'jamon-pais',icon:'🥓',name:'Jamón del país',unit:'3 lonjas',kcal:80,p:10,c:2,f:4,cat:'embutido',tags:'jamon pais lonjas fiambre'},
+  {id:'jamon-ingles',icon:'🥓',name:'Jamón inglés / de pierna',unit:'3 lonjas',kcal:70,p:9,c:2,f:3,cat:'embutido',tags:'jamon ingles pierna lonjas'},
+  {id:'jamon-pavo',icon:'🥓',name:'Jamón de pavo',unit:'3 lonjas',kcal:60,p:10,c:1,f:2,cat:'embutido',tags:'jamon pavo turkey'},
+  {id:'mortadela',icon:'🥓',name:'Mortadela',unit:'3 lonjas',kcal:110,p:6,c:2,f:9,cat:'embutido',tags:'mortadela bologna'},
+  {id:'salchicha',icon:'🌭',name:'Salchicha / hot dog',unit:'unidad',kcal:140,p:6,c:2,f:12,cat:'embutido',tags:'salchicha hot dog frankfurter'},
+  {id:'chorizo-lonj',icon:'🌭',name:'Chorizo',unit:'unidad',kcal:200,p:8,c:2,f:18,cat:'embutido',tags:'chorizo'},
+  {id:'tocino',icon:'🥓',name:'Tocino / bacon',unit:'3 tiras',kcal:160,p:8,c:0,f:14,cat:'embutido',tags:'tocino bacon panceta'},
+  {id:'cecina',icon:'🥩',name:'Cecina',unit:'porción',kcal:130,p:18,c:0,f:6,cat:'embutido',tags:'cecina carne seca'},
+
+  // ── TOSTADAS Y PANES ESPECIALES ────────────────────────────────────────────
+  {id:'tostada-sola',icon:'🍞',name:'Tostada sola',unit:'rebanada',kcal:65,p:2,c:13,f:1,cat:'tostada',tags:'tostada pan tostado sola'},
+  {id:'tostada-mantequilla',icon:'🍞',name:'Tostada con mantequilla',unit:'rebanada',kcal:130,p:2,c:13,f:8,cat:'tostada',tags:'tostada mantequilla pan'},
+  {id:'tostada-palta',icon:'🥑',name:'Tostada con palta',unit:'rebanada',kcal:175,p:3,c:15,f:11,cat:'tostada',tags:'tostada palta aguacate pan'},
+  {id:'tostada-jamon-queso',icon:'🧀',name:'Tostada con jamón y queso',unit:'rebanada',kcal:200,p:12,c:14,f:10,cat:'tostada',tags:'tostada jamon queso sandwich'},
+  {id:'tostada-queso',icon:'🧀',name:'Tostada con queso',unit:'rebanada',kcal:160,p:8,c:14,f:8,cat:'tostada',tags:'tostada queso pan'},
+  {id:'tostada-mermelada',icon:'🍓',name:'Tostada con mermelada',unit:'rebanada',kcal:130,p:2,c:26,f:1,cat:'tostada',tags:'tostada mermelada pan dulce'},
+  {id:'tostada-huevo',icon:'🥚',name:'Tostada con huevo',unit:'rebanada',kcal:195,p:9,c:14,f:11,cat:'tostada',tags:'tostada huevo pan'},
+  {id:'sandwich-completo',icon:'🥪',name:'Sándwich completo',unit:'unidad',kcal:380,p:18,c:38,f:16,cat:'tostada',tags:'sandwich completo pan relleno'},
+  {id:'pan-con-todo',icon:'🥪',name:'Pan con todo (jamon+queso+palta)',unit:'unidad',kcal:350,p:16,c:30,f:18,cat:'tostada',tags:'pan con todo jamon queso palta sandwich'},
+  {id:'crackers-queso',icon:'🍘',name:'Crackers con queso',unit:'porción (6 und)',kcal:180,p:6,c:20,f:9,cat:'tostada',tags:'crackers galletas queso ritz club'},
+
+  // ── BEBIDAS ALCOHÓLICAS ────────────────────────────────────────────────────
+  {id:'cerveza-lata',icon:'🍺',name:'Cerveza (lata/botella)',unit:'lata 355ml',kcal:150,p:1,c:13,f:0,cat:'alcohol',tags:'cerveza beer lata botella pilsen cusquena'},
+  {id:'cerveza-chica',icon:'🍺',name:'Cerveza chica (220ml)',unit:'botellita',kcal:90,p:1,c:8,f:0,cat:'alcohol',tags:'cerveza chica botellita'},
+  {id:'vino-tinto',icon:'🍷',name:'Copa de vino tinto',unit:'copa (150ml)',kcal:125,p:0,c:4,f:0,cat:'alcohol',tags:'vino tinto copa'},
+  {id:'vino-blanco',icon:'🥂',name:'Copa de vino blanco',unit:'copa (150ml)',kcal:120,p:0,c:4,f:0,cat:'alcohol',tags:'vino blanco copa'},
+  {id:'vino-botella',icon:'🍷',name:'Botella de vino (entera)',unit:'botella 750ml',kcal:625,p:1,c:20,f:0,cat:'alcohol',tags:'vino botella entera'},
+  {id:'pisco-shot',icon:'🥃',name:'Pisco (shot)',unit:'shot 45ml',kcal:110,p:0,c:0,f:0,cat:'alcohol',tags:'pisco shot trago peru'},
+  {id:'pisco-sour',icon:'🥃',name:'Pisco sour',unit:'vaso',kcal:200,p:1,c:14,f:0,cat:'alcohol',tags:'pisco sour cocktail'},
+  {id:'chilcano',icon:'🥃',name:'Chilcano',unit:'vaso',kcal:140,p:0,c:8,f:0,cat:'alcohol',tags:'chilcano pisco ginger ale'},
+  {id:'ron-cola',icon:'🥃',name:'Ron con cola',unit:'vaso',kcal:185,p:0,c:20,f:0,cat:'alcohol',tags:'ron cola cuba libre'},
+  {id:'vodka-shot',icon:'🥃',name:'Vodka (shot)',unit:'shot 45ml',kcal:100,p:0,c:0,f:0,cat:'alcohol',tags:'vodka shot trago'},
+  {id:'whisky-shot',icon:'🥃',name:'Whisky / scotch (shot)',unit:'shot 45ml',kcal:105,p:0,c:0,f:0,cat:'alcohol',tags:'whisky scotch bourbon shot'},
+  {id:'sangria',icon:'🍷',name:'Sangría (vaso)',unit:'vaso',kcal:165,p:0,c:22,f:0,cat:'alcohol',tags:'sangria vino frutas'},
+  {id:'aguardiente',icon:'🥃',name:'Aguardiente / caña (shot)',unit:'shot',kcal:95,p:0,c:0,f:0,cat:'alcohol',tags:'aguardiente cana trago'},
 ];
 
 const CAT_LABELS = {
@@ -964,10 +1035,15 @@ const CAT_LABELS = {
   proteina:'🥩 Proteínas sueltas',
   verdura:'🥗 Ensaladas y verduras',
   desayuno:'🍳 Pan y desayunos',
+  tostada:'🍞 Tostadas y sándwiches',
   carbo:'🍚 Carbohidratos',
-  snack:'🍿 Snacks, galletas y dulces'
+  lacteo:'🧀 Lácteos y quesos',
+  embutido:'🥓 Embutidos y fiambres',
+  fruta:'🍓 Frutas',
+  snack:'🍿 Snacks y dulces',
+  alcohol:'🍷 Bebidas alcohólicas'
 };
-const CAT_ORDER = ['bebida','plato','proteina','verdura','desayuno','carbo','snack'];
+const CAT_ORDER = ['bebida','plato','proteina','verdura','desayuno','tostada','carbo','lacteo','embutido','fruta','snack','alcohol'];
 
 let selectedFoods = {};
 let currentMoment = {label:'Almuerzo', icon:'☀️'};
@@ -999,11 +1075,12 @@ function renderSuggestions(q) {
   let html = '';
   if (!q) {
     const catMap = {
-      'Desayuno':['desayuno','bebida','proteina'],
-      'Almuerzo':['plato','proteina','verdura','carbo'],
-      'Cena':['plato','proteina','verdura'],
-      'Snack':['snack','bebida','fruta'],
-      'Bebida':['bebida','snack']
+      'Desayuno':['desayuno','tostada','lacteo','embutido','fruta','bebida'],
+      'Almuerzo':['plato','proteina','verdura','carbo','fruta'],
+      'Cena':['plato','proteina','verdura','tostada','lacteo'],
+      'Snack':['fruta','snack','lacteo','tostada','bebida'],
+      'Bebida':['bebida','alcohol'],
+      'Trago':['alcohol','bebida']
     };
     const cats = catMap[currentMoment.label] || CAT_ORDER;
     cats.forEach(cat => {
